@@ -1,0 +1,51 @@
+{
+  "name": "ssh-screen-mac",
+  "version": "1.0.0",
+  "description": "Montien Tech Terminal — macOS Electron App (SSH Client with Thai input support)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "postinstall": "electron-rebuild",
+    "build:mac": "electron-builder --mac",
+    "build:dmg": "electron-builder --mac dmg",
+    "build:zip": "electron-builder --mac zip"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "ssh2": "^1.15.0",
+    "ws": "^8.17.0"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^3.6.0",
+    "electron": "^29.4.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.montientech.terminal",
+    "productName": "Montien Tech Terminal",
+    "copyright": "Copyright © 2026 Montien Ngamkaew",
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "icon": "public/assets/logo.png",
+      "darkModeSupport": true,
+      "target": [
+        { "target": "dmg", "arch": ["arm64", "x64"] },
+        { "target": "zip", "arch": ["arm64", "x64"] }
+      ]
+    },
+    "dmg": {
+      "title": "Montien Tech Terminal ${version}",
+      "backgroundColor": "#09090b",
+      "window": { "width": 540, "height": 380 }
+    },
+    "files": [
+      "main.js",
+      "server.js",
+      "public/**/*",
+      "node_modules/**/*",
+      "!node_modules/**/README*",
+      "!node_modules/**/*.md",
+      "!node_modules/**/*.map"
+    ]
+  }
+}

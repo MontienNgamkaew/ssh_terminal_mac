@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Montien Tech Terminal — คู่มือติดตั้งบน macOS (Electron)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Prompt:wght@300;400;500;600&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090b;
+      --bg-card: #18181b;
+      --bg-card2: #27272a;
+      --border: #3f3f46;
+      --green: #39ff14;
+      --pink: #ff007f;
+      --cyan: #00f0ff;
+      --amber: #ffb000;
+      --red: #ff3333;
+      --purple: #bd93f9;
+      --text: #f8f8f2;
+      --muted: #a1a1aa;
+      --font-pixel: 'Silkscreen', monospace;
+      --font-body: 'Prompt', 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .wrapper { max-width: 960px; margin: 0 auto; padding: 32px 20px 80px; }
+
+    /* ── Hero ────────────────────────────────────────────────── */
+    .hero {
+      text-align: center;
+      padding: 56px 24px 48px;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(189,147,249,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-block;
+      font-family: var(--font-pixel);
+      font-size: 0.6rem;
+      color: var(--purple);
+      border: 1px solid var(--purple);
+      padding: 3px 10px;
+      letter-spacing: 0.1em;
+      margin-bottom: 16px;
+      box-shadow: 2px 2px 0 #000;
+    }
+    .hero h1 {
+      font-family: var(--font-pixel);
+      font-size: clamp(0.9rem, 3.5vw, 1.7rem);
+      color: var(--purple);
+      text-shadow: 0 0 20px rgba(189,147,249,0.4);
+      letter-spacing: 0.04em;
+      margin-bottom: 12px;
+    }
+    .hero .subtitle { color: var(--muted); font-size: 1rem; max-width: 600px; margin: 0 auto 24px; }
+    .hero .tags { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: var(--bg-card);
+    }
+    .tag.green  { border-color: var(--green);  color: var(--green); }
+    .tag.cyan   { border-color: var(--cyan);   color: var(--cyan); }
+    .tag.pink   { border-color: var(--pink);   color: var(--pink); }
+    .tag.amber  { border-color: var(--amber);  color: var(--amber); }
+    .tag.purple { border-color: var(--purple); color: var(--purple); }
+
+    /* ── Section ─────────────────────────────────────────────── */
+    .section { margin-top: 52px; }
+    .section-title {
+      font-family: var(--font-pixel);
+      font-size: 0.8rem;
+      color: var(--purple);
+      letter-spacing: 0.12em;
+      border-left: 3px solid var(--purple);
+      padding-left: 12px;
+      margin-bottom: 24px;
+      text-transform: uppercase;
+    }
+    h3 { font-size: 1rem; font-weight: 600; color: var(--green); margin-bottom: 8px; }
+    p  { color: var(--muted); margin-bottom: 12px; }
+    p strong { color: var(--text); }
+
+    /* ── Card ────────────────────────────────────────────────── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 20px 24px;
+      margin-bottom: 16px;
+      box-shadow: 4px 4px 0 #000;
+    }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+
+    /* ── Feature List ────────────────────────────────────────── */
+    .feature-list { list-style: none; }
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #27272a;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .feature-list li:last-child { border-bottom: none; }
+    .feature-list .icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 2px; }
+    .feature-list strong { color: var(--text); }
+
+    /* ── Code Block ──────────────────────────────────────────── */
+    pre {
+      background: #000;
+      border: 1px solid var(--border);
+      padding: 16px 20px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      overflow-x: auto;
+      margin: 12px 0;
+      line-height: 1.7;
+      box-shadow: 4px 4px 0 #000;
+    }
+    code { font-family: var(--font-mono); font-size: 0.85em; color: var(--purple); background: #18181b; padding: 2px 5px; }
+
+    /* ── Step List ───────────────────────────────────────────── */
+    .step-list { counter-reset: steps; list-style: none; }
+    .step-list li {
+      counter-increment: steps;
+      display: flex;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid #1f1f22;
+      align-items: flex-start;
+    }
+    .step-list li:last-child { border-bottom: none; }
+    .step-list li::before {
+      content: counter(steps, decimal-leading-zero);
+      font-family: var(--font-pixel);
+      font-size: 0.65rem;
+      color: var(--purple);
+      background: #000;
+      border: 1px solid var(--purple);
+      min-width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 2px 2px 0 #000;
+    }
+    .step-content { flex: 1; }
+    .step-content strong { color: var(--text); display: block; margin-bottom: 4px; }
+    .step-content p { margin: 0; }
+
+    kbd {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      background: #222;
+      border: 1px solid #555;
+      border-bottom: 2px solid #333;
+      padding: 2px 7px;
+      color: var(--text);
+    }
+
+    /* ── Highlight box ───────────────────────────────────────── */
+    .highlight-box {
+      border-left: 3px solid var(--amber);
+      background: rgba(255,176,0,0.05);
+      padding: 12px 16px;
+      margin: 12px 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .highlight-box strong { color: var(--amber); }
+    .highlight-box.info { border-color: var(--cyan); background: rgba(0,240,255,0.05); }
+    .highlight-box.info strong { color: var(--cyan); }
+    .highlight-box.success { border-color: var(--green); background: rgba(57,255,20,0.05); }
+    .highlight-box.success strong { color: var(--green); }
+    .highlight-box.purple { border-color: var(--purple); background: rgba(189,147,249,0.05); }
+    .highlight-box.purple strong { color: var(--purple); }
+    .highlight-box.danger { border-color: var(--red); background: rgba(255,51,51,0.05); }
+    .highlight-box.danger strong { color: var(--red); }
+
+    /* ── Architecture diagram ────────────────────────────────── */
+    .arch-diagram {
+      background: #000;
+      border: 1px solid var(--border);
+      padding: 24px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.9;
+      color: var(--muted);
+      margin: 16px 0;
+      box-shadow: 4px 4px 0 #000;
+      overflow-x: auto;
+    }
+    .arch-diagram .box    { color: var(--text); }
+    .arch-diagram .arrow  { color: #44475a; }
+    .arch-diagram .label  { color: var(--purple); }
+    .arch-diagram .label2 { color: var(--cyan); }
+    .arch-diagram .label3 { color: var(--green); }
+
+    /* ── Progress track ──────────────────────────────────────── */
+    .progress-track { display: flex; gap: 0; margin: 24px 0; overflow-x: auto; }
+    .progress-step {
+      flex: 1;
+      min-width: 80px;
+      text-align: center;
+      padding: 10px 4px;
+      border: 1px solid var(--border);
+      border-right: none;
+    }
+    .progress-step:last-child { border-right: 1px solid var(--border); }
+    .progress-step.done { background: rgba(189,147,249,0.07); border-color: rgba(189,147,249,0.3); }
+    .progress-step .ps-num {
+      font-family: var(--font-pixel);
+      font-size: 0.55rem;
+      color: var(--purple);
+      display: block;
+      margin-bottom: 4px;
+    }
+    .progress-step .ps-label {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    /* ── macOS window mockup ─────────────────────────────────── */
+    .mac-window {
+      background: #1c1c1e;
+      border: 1px solid #3a3a3c;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 0.5px #3a3a3c;
+      margin: 20px 0;
+    }
+    .mac-titlebar {
+      background: #2c2c2e;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #3a3a3c;
+    }
+    .mac-dot { width: 12px; height: 12px; border-radius: 50%; }
+    .mac-dot.r { background: #ff5f57; }
+    .mac-dot.y { background: #febc2e; }
+    .mac-dot.g { background: #28c840; }
+    .mac-title {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: #8e8e93;
+      margin: 0 auto;
+    }
+    .mac-body {
+      padding: 20px 24px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.8;
+      background: #09090b;
+    }
+
+    /* ── Verify block ────────────────────────────────────────── */
+    .verify-block {
+      background: #000;
+      border: 1px solid #27272a;
+      padding: 14px 18px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.8;
+      margin: 12px 0;
+    }
+    .verify-block .prompt { color: #bd93f9; }
+    .verify-block .ok     { color: #50fa7b; }
+    .verify-block .out    { color: #a1a1aa; }
+
+    /* ── Footer ──────────────────────────────────────────────── */
+    .footer {
+      text-align: center;
+      padding: 40px 20px 24px;
+      border-top: 1px solid var(--border);
+      margin-top: 60px;
+    }
+    .footer p { font-family: var(--font-pixel); font-size: 0.52rem; color: #3f3f46; letter-spacing: 0.1em; }
+    .footer .version { color: var(--purple); }
+
+    .g  { color: #50fa7b; }
+    .c  { color: #8be9fd; }
+    .y  { color: #f1fa8c; }
+    .r  { color: #ff5555; }
+    .p  { color: #bd93f9; }
+    .w  { color: #f8f8f2; }
+    .d  { color: #636363; }
+    .am { color: #ffb000; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════ HERO ════════════════════════════════ -->
+<div class="hero">
+  <div class="hero-badge">macOS ELECTRON APP — INSTALLATION GUIDE v1.0.0</div>
+  <h1>Montien Tech Terminal for macOS</h1>
+  <p class="subtitle">
+    Electron App — ห่อ SSH Client เป็น <strong>.app</strong> จริง ลากใส่ Applications ได้เลย
+    รองรับ Apple Silicon (M1/M2/M3) และ Intel Mac
+  </p>
+  <div class="tags">
+    <span class="tag purple">Electron v29</span>
+    <span class="tag green">Apple Silicon (arm64)</span>
+    <span class="tag cyan">Intel (x64)</span>
+    <span class="tag amber">Node.js v18+</span>
+    <span class="tag pink">electron-builder</span>
+    <span class="tag">.dmg / .app</span>
+  </div>
+</div>
+
+<div class="wrapper">
+
+<!-- ═══════════════════ SECTION: ภาพรวม ════════════════════════════════ -->
+<section class="section">
+  <div class="section-title">01 — ภาพรวมและสถาปัตยกรรม</div>
+
+  <div class="card-grid">
+    <div class="card">
+      <h3>Electron คืออะไร?</h3>
+      <p>
+        <strong>Electron</strong> คือ framework ที่ Google Chrome (Chromium) + Node.js
+        มารวมกันเป็น native desktop app โดยไม่ต้องเปิด browser
+      </p>
+      <p>
+        แอปนี้ embed Node.js SSH server ไว้ใน Electron
+        แล้วแสดงผลผ่าน <strong>BrowserWindow</strong>
+        — ดูเหมือน native macOS app แต่ข้างในคือ web technology
+      </p>
+    </div>
+    <div class="card">
+      <h3>ความแตกต่างจาก Web version</h3>
+      <ul class="feature-list">
+        <li><span class="icon">🍎</span><span><strong>.app bundle</strong> — ลาก Montien Tech Terminal.app ใส่ Applications ได้เลย</span></li>
+        <li><span class="icon">🚦</span><span><strong>Traffic lights</strong> — ปุ่มแดง/เหลือง/เขียวของ macOS ครบ</span></li>
+        <li><span class="icon">🌑</span><span><strong>Dark Mode</strong> — สนับสนุน macOS dark mode system preference</span></li>
+        <li><span class="icon">📦</span><span><strong>ไม่ต้องเปิด browser</strong> — กดไอคอนแล้วใช้ได้เลย</span></li>
+        <li><span class="icon">🔒</span><span>ไม่ต้อง expose port ออก network — ทุกอย่างอยู่ใน app</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Architecture diagram -->
+  <div class="arch-diagram">
+<span class="label">[ macOS .app Bundle ]</span>
+┌─────────────────────────────────────────────────────────────────────────┐
+│                                                                         │
+│  <span class="label">Electron Main Process (Node.js)</span>                                       │
+│  ├── <span class="box">main.js</span>          — เปิด BrowserWindow, รอ server                   │
+│  └── <span class="box">server.js</span>        — Express + WebSocket + ssh2 Client               │
+│       └── port 3000 (localhost เท่านั้น — ไม่ expose ออกนอก)           │
+│                                                                         │
+│  <span class="label">Electron Renderer Process (Chromium)</span>                                  │
+│  └── BrowserWindow → <span class="label2">http://localhost:3000</span>                            │
+│       └── <span class="box">public/index.html</span> + <span class="box">app.js</span> + <span class="box">style.css</span> + xterm.js          │
+│                                                                         │
+│  <span class="arrow">Data flow:</span>  xterm.js <span class="arrow">──ws──▶</span> server.js <span class="arrow">──ssh──▶</span> <span class="label3">Linux/Mac SSH Server</span>   │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+  </div>
+
+  <div class="progress-track">
+    <div class="progress-step done"><span class="ps-num">01</span><span class="ps-label">Node.js</span></div>
+    <div class="progress-step done"><span class="ps-num">02</span><span class="ps-label">Clone / Download</span></div>
+    <div class="progress-step done"><span class="ps-num">03</span><span class="ps-label">./setup.sh</span></div>
+    <div class="progress-step done"><span class="ps-num">04</span><span class="ps-label">npm start</span></div>
+    <div class="progress-step done"><span class="ps-num">05</span><span class="ps-label">build:mac (optional)</span></div>
+    <div class="progress-step done"><span class="ps-num">06</span><span class="ps-label">.app / .dmg</span></div>
+  </div>
+</section>
+
+<!-- ═══════════════════ SECTION: Requirements ═══════════════════════════ -->
+<section class="section">
+  <div class="section-title">02 — Requirements</div>
+
+  <div class="card-grid">
+    <div class="card">
+      <h3>สิ่งที่ต้องมี (Development)</h3>
+      <ul class="feature-list">
+        <li><span class="icon">🍎</span><span><strong>macOS 11</strong> (Big Sur) ขึ้นไป — รองรับ Intel &amp; Apple Silicon</span></li>
+        <li><span class="icon">🟢</span><span><strong>Node.js v18 LTS</strong> ขึ้นไป</span></li>
+        <li><span class="icon">📦</span><span><strong>npm v9+</strong> (ติดมากับ Node.js)</span></li>
+        <li><span class="icon">🍺</span><span><strong>Homebrew</strong> (แนะนำ สำหรับ install Node.js)</span></li>
+        <li><span class="icon">🔧</span><span><strong>Xcode Command Line Tools</strong> (สำหรับ build native modules)</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>สิ่งที่ต้องมี (Build .dmg)</h3>
+      <ul class="feature-list">
+        <li><span class="icon">✅</span><span>ทุกอย่างจาก Development ด้านซ้าย</span></li>
+        <li><span class="icon">📐</span><span><strong>Xcode</strong> (เต็ม) — สำหรับ code signing</span></li>
+        <li><span class="icon">🆔</span><span><strong>Apple Developer Account</strong> — ถ้าต้องการ notarize ให้แจกได้โดยไม่ขึ้น warning</span></li>
+        <li><span class="icon">📦</span><span>ถ้าแจกภายในองค์กร/ส่วนตัว ไม่จำเป็นต้อง sign</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ SECTION: Installation ═══════════════════════════ -->
+<section class="section">
+  <div class="section-title">03 — ขั้นตอนติดตั้ง</div>
+
+  <!-- Step 1: Node.js -->
+  <div class="card">
+    <h3>Step 1 — ติดตั้ง Node.js และ Xcode Tools</h3>
+
+    <ol class="step-list">
+      <li>
+        <div class="step-content">
+          <strong>ติดตั้ง Xcode Command Line Tools</strong>
+          <p>เปิด Terminal (<kbd>⌘</kbd> + <kbd>Space</kbd> พิมพ์ "Terminal") แล้วรัน:</p>
+          <pre>xcode-select --install</pre>
+          <p>กด <strong>Install</strong> ในหน้าต่าง popup รอจนเสร็จ (~2-5 นาที)</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <strong>ติดตั้ง Homebrew (ถ้ายังไม่มี)</strong>
+          <pre>/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</pre>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <strong>ติดตั้ง Node.js ผ่าน Homebrew</strong>
+          <pre>brew install node</pre>
+          <p>ตรวจสอบ:</p>
+          <div class="verify-block">
+            <span class="prompt">~ %</span> node --version<br>
+            <span class="ok">v22.13.0</span><br>
+            <span class="prompt">~ %</span> npm --version<br>
+            <span class="ok">10.9.2</span>
+          </div>
+        </div>
+      </li>
+    </ol>
+
+    <div class="highlight-box info">
+      <strong>ℹ ทางเลือก:</strong> ดาวน์โหลด Node.js โดยตรงจาก <code>https://nodejs.org</code>
+      เลือก macOS LTS version (.pkg) แล้วติดตั้งตามปกติ
+    </div>
+  </div>
+
+  <!-- Step 2: Clone -->
+  <div class="card">
+    <h3>Step 2 — ดาวน์โหลดโปรเจค</h3>
+
+    <ol class="step-list">
+      <li>
+        <div class="step-content">
+          <strong>Clone จาก GitHub (แนะนำ)</strong>
+          <pre>git clone https://github.com/MontienNgamkaew/ssh_terminal_mac.git
+cd ssh_terminal_mac</pre>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <strong>หรือ Download ZIP</strong>
+          <p>ไปที่ GitHub repository → กด <strong>Code</strong> → <strong>Download ZIP</strong> แล้ว extract</p>
+          <pre>cd ~/Downloads/ssh_terminal_mac</pre>
+        </div>
+      </li>
+    </ol>
+  </div>
+
+  <!-- Step 3: setup.sh -->
+  <div class="card">
+    <h3>Step 3 — รัน Setup Script</h3>
+    <p>Script จะตรวจสอบ requirements และ install dependencies อัตโนมัติ:</p>
+
+    <pre>chmod +x setup.sh
+./setup.sh</pre>
+
+    <p>ผลลัพธ์ที่ควรได้:</p>
+    <div class="verify-block">
+      <span class="out">┌─────────────────────────────────────────────┐</span><br>
+      <span class="out">│   Montien Tech Terminal — macOS Setup        │</span><br>
+      <span class="out">└─────────────────────────────────────────────┘</span><br><br>
+      <span class="ok">[OK] macOS 14.5</span><br>
+      <span class="ok">[OK] Node.js v22.13.0</span><br>
+      <span class="ok">[OK] npm 10.9.2</span><br><br>
+      <span class="out">[1/2] กำลัง npm install ...</span><br>
+      <span class="out">added 127 packages in 45s</span><br><br>
+      <span class="ok">[2/2] ติดตั้งเสร็จสมบูรณ์!</span>
+    </div>
+
+    <div class="highlight-box">
+      <strong>⚠ หมายเหตุ npm postinstall:</strong> <code>npm install</code> จะรัน
+      <code>electron-rebuild</code> อัตโนมัติเพื่อ compile native module (ssh2)
+      ให้ตรงกับ Electron's Node.js version — อาจใช้เวลา 1-3 นาที
+    </div>
+  </div>
+
+  <!-- Step 4: npm start -->
+  <div class="card">
+    <h3>Step 4 — ทดสอบรัน (Development Mode)</h3>
+    <pre>npm start</pre>
+
+    <p>Electron window จะเปิดขึ้นมาพร้อม Montien Tech Terminal:</p>
+
+    <!-- macOS window mockup -->
+    <div class="mac-window">
+      <div class="mac-titlebar">
+        <span class="mac-dot r"></span>
+        <span class="mac-dot y"></span>
+        <span class="mac-dot g"></span>
+        <span class="mac-title">Montien Tech Terminal</span>
+      </div>
+      <div class="mac-body">
+        <div><span class="p">MONTIEN TECH TERMINAL</span> <span class="d">v1.0.0</span></div>
+        <div><span class="d">── กำลังโหลด terminal...</span></div>
+        <br>
+        <div><span class="g">root@server</span><span class="w">:~$</span> <span class="w">claude</span></div>
+        <div><span class="p">╭──────────────────────╮</span></div>
+        <div><span class="p">│ Claude Code v1.x     │</span></div>
+        <div><span class="p">╰──────────────────────╯</span></div>
+        <div><span class="y">?</span> <span class="w">สวัสดีครับ ต้องการช่วยอะไร?</span></div>
+        <div><span class="g">❯</span> <span class="w">_</span></div>
+      </div>
+    </div>
+
+    <div class="highlight-box success">
+      <strong>✓ ถ้าหน้าต่างเปิดขึ้นมา</strong> — ทุกอย่างทำงานถูกต้อง พร้อมใช้งานในโหมด development แล้ว
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ SECTION: Build .dmg ══════════════════════════════ -->
+<section class="section">
+  <div class="section-title">04 — Build เป็น .dmg / .app</div>
+
+  <div class="card">
+    <h3>🏗️ Build สำหรับแจกจ่าย</h3>
+    <p>
+      เมื่อพร้อม build เป็น native macOS app ใช้คำสั่งนี้
+      — จะสร้างทั้ง Intel (x64) และ Apple Silicon (arm64):
+    </p>
+
+    <pre><span class="g"># Build ทั้ง .dmg และ .zip สำหรับทั้ง arm64 + x64</span>
+npm run build:mac
+
+<span class="g"># Build เฉพาะ .dmg</span>
+npm run build:dmg
+
+<span class="g"># Build เฉพาะ .zip</span>
+npm run build:zip</pre>
+
+    <p>ไฟล์จะอยู่ใน <code>dist/</code>:</p>
+    <pre><span class="g">dist/</span>
+├── <span class="p">Montien Tech Terminal-1.0.0-arm64.dmg</span>       <span class="d"># Apple Silicon</span>
+├── <span class="p">Montien Tech Terminal-1.0.0-x64.dmg</span>         <span class="d"># Intel Mac</span>
+├── <span class="p">Montien Tech Terminal-1.0.0-arm64-mac.zip</span>
+└── <span class="p">Montien Tech Terminal-1.0.0-x64-mac.zip</span></pre>
+
+    <div class="highlight-box">
+      <strong>⚠ เวลา build:</strong> ครั้งแรกอาจใช้เวลา 3-8 นาที
+      เพราะต้อง download Electron binary + compile native modules
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📦 ติดตั้งจาก .dmg</h3>
+    <ol class="step-list">
+      <li>
+        <div class="step-content">
+          <strong>เปิดไฟล์ .dmg</strong>
+          <p>ดับเบิลคลิกไฟล์ <code>Montien Tech Terminal-1.0.0-arm64.dmg</code> (ใช้ arm64 สำหรับ M-series Mac)</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <strong>ลากใส่ Applications</strong>
+          <p>ลาก <code>Montien Tech Terminal.app</code> ไปวางที่ <strong>Applications</strong> folder</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <strong>เปิดครั้งแรก (Gatekeeper)</strong>
+          <p>
+            ถ้าขึ้น "cannot be opened because the developer cannot be verified"
+            → <kbd>⌃ Ctrl</kbd> + click → <strong>Open</strong> → <strong>Open</strong>
+          </p>
+        </div>
+      </li>
+    </ol>
+
+    <div class="highlight-box info">
+      <strong>ℹ Gatekeeper Warning:</strong> macOS แสดง warning เพราะ app ไม่ได้ notarize กับ Apple
+      ซึ่งต้องใช้ Apple Developer Account ($99/ปี) — สำหรับใช้งานส่วนตัวกด
+      <strong>Open</strong> เพื่อข้ามได้เลย
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ SECTION: File Structure ══════════════════════════ -->
+<section class="section">
+  <div class="section-title">05 — โครงสร้างโปรเจค</div>
+
+  <div class="card">
+    <pre><span class="g">ssh_terminal_mac/</span>
+├── <span class="p">main.js</span>                 <span class="d"># Electron main process — เปิด window + embed server</span>
+├── <span class="p">package.json</span>            <span class="d"># deps + electron-builder config</span>
+├── <span class="p">setup.sh</span>                <span class="d"># macOS setup helper script</span>
+├── <span class="p">server.js</span>               <span class="d"># Node.js SSH bridge (Express + WebSocket + ssh2)</span>
+├── <span class="p">public/</span>                 <span class="d"># Frontend files (เหมือน web version ทุกอย่าง)</span>
+│   ├── <span class="y">index.html</span>
+│   ├── <span class="y">style.css</span>
+│   ├── <span class="y">app.js</span>
+│   ├── <span class="y">manifest.json</span>
+│   ├── <span class="y">service-worker.js</span>
+│   └── <span class="y">assets/logo.png</span>
+└── <span class="d">dist/</span>                   <span class="d"># Build output (สร้างหลัง npm run build:mac)</span>
+    ├── <span class="d">*.dmg</span>
+    └── <span class="d">*.zip</span></pre>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <h3>main.js ทำอะไร?</h3>
+      <ul class="feature-list">
+        <li><span class="icon">▶</span><span>รัน <code>server.js</code> ใน main process</span></li>
+        <li><span class="icon">⏳</span><span>รอให้ server พร้อม (poll <code>http://localhost:3000</code>)</span></li>
+        <li><span class="icon">🪟</span><span>เปิด <code>BrowserWindow</code> ด้วย <code>titleBarStyle: hiddenInset</code></span></li>
+        <li><span class="icon">📋</span><span>ตั้ง native macOS App Menu (Edit, View, Window)</span></li>
+        <li><span class="icon">🔁</span><span>จัดการ dock behavior (app ยังอยู่แม้ปิด window)</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>electron-builder config</h3>
+      <ul class="feature-list">
+        <li><span class="icon">🆔</span><span>App ID: <code>com.montientech.terminal</code></span></li>
+        <li><span class="icon">🍎</span><span>Category: <code>Developer Tools</code></span></li>
+        <li><span class="icon">🖥</span><span>Target: <strong>arm64</strong> (M-chip) + <strong>x64</strong> (Intel)</span></li>
+        <li><span class="icon">📦</span><span>Output: <code>.dmg</code> + <code>.zip</code></span></li>
+        <li><span class="icon">🌑</span><span>Dark Mode: enabled</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ SECTION: Troubleshooting ════════════════════════ -->
+<section class="section">
+  <div class="section-title">06 — แก้ไขปัญหาที่พบบ่อย</div>
+
+  <div class="card" style="margin-bottom:16px;">
+    <h3>❌ <code>electron-rebuild</code> ล้มเหลว</h3>
+    <ul class="feature-list">
+      <li><span class="icon">🔧</span><span>ตรวจสอบว่าติดตั้ง Xcode Command Line Tools แล้ว: <code>xcode-select -p</code></span></li>
+      <li><span class="icon">🔄</span><span>ลองรัน: <code>npx electron-rebuild --force</code></span></li>
+      <li><span class="icon">🗑</span><span>ลบแล้วติดตั้งใหม่: <code>rm -rf node_modules && npm install</code></span></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:16px;">
+    <h3>❌ App เปิดขึ้นมาแต่ขาว/เปล่า</h3>
+    <ul class="feature-list">
+      <li><span class="icon">⏱</span><span>server.js ยังไม่พร้อม — <code>main.js</code> จะ retry อัตโนมัติ รอ 3-5 วินาที</span></li>
+      <li><span class="icon">🔍</span><span>เปิด DevTools ดู error: <kbd>⌘</kbd> + <kbd>Option</kbd> + <kbd>I</kbd></span></li>
+      <li><span class="icon">🔢</span><span>ตรวจสอบว่า port 3000 ไม่ถูกใช้: <code>lsof -i :3000</code></span></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:16px;">
+    <h3>❌ "cannot be opened" (Gatekeeper)</h3>
+    <ul class="feature-list">
+      <li><span class="icon">🖱</span><span><kbd>⌃ Ctrl</kbd> + click ที่ app icon → <strong>Open</strong> → <strong>Open</strong></span></li>
+      <li><span class="icon">⚙</span><span>หรือ System Settings → Privacy &amp; Security → <strong>Open Anyway</strong></span></li>
+      <li><span class="icon">💻</span><span>หรือรัน: <code>xattr -d com.apple.quarantine "/Applications/Montien Tech Terminal.app"</code></span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>❌ Build ล้มเหลวตอน <code>npm run build:mac</code></h3>
+    <ul class="feature-list">
+      <li><span class="icon">🍎</span><span>ต้อง build บน macOS เท่านั้น — ไม่สามารถ cross-compile จาก Linux/Windows ได้</span></li>
+      <li><span class="icon">🔧</span><span>ติดตั้ง Xcode เต็ม (ไม่ใช่แค่ Command Line Tools) จาก App Store</span></li>
+      <li><span class="icon">🏗</span><span>ลอง clean build: <code>rm -rf dist/ && npm run build:mac</code></span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════════════ SECTION: Quick Reference ════════════════════════ -->
+<section class="section">
+  <div class="section-title">07 — Quick Reference</div>
+
+  <div class="card">
+    <pre><span class="g"># ── Setup (ครั้งแรก) ──────────────────────────────────────</span>
+<span class="p">~</span> % git clone https://github.com/MontienNgamkaew/ssh_terminal_mac.git
+<span class="p">~</span> % cd ssh_terminal_mac
+<span class="p">ssh_terminal_mac</span> % ./setup.sh
+
+<span class="g"># ── รันแบบ development ────────────────────────────────────</span>
+<span class="p">ssh_terminal_mac</span> % npm start
+
+<span class="g"># ── Build .dmg (ต้องทำบน macOS) ──────────────────────────</span>
+<span class="p">ssh_terminal_mac</span> % npm run build:mac
+<span class="p">ssh_terminal_mac</span> % open dist/   <span class="d"># เปิดโฟลเดอร์ดูไฟล์</span>
+
+<span class="g"># ── Debug native modules ──────────────────────────────────</span>
+<span class="p">ssh_terminal_mac</span> % npx electron-rebuild --force
+<span class="p">ssh_terminal_mac</span> % npm start
+
+<span class="g"># ── Gatekeeper bypass (หลัง install .app) ─────────────────</span>
+<span class="p">~</span> % xattr -d com.apple.quarantine "/Applications/Montien Tech Terminal.app"</pre>
+  </div>
+
+  <div class="highlight-box danger">
+    <strong>⚠ Cross-platform build:</strong> <code>npm run build:mac</code>
+    ต้องรันบน macOS จริงเท่านั้น เครื่อง Linux หรือ Windows ไม่สามารถสร้าง <code>.app</code> ได้
+  </div>
+
+  <div class="highlight-box purple">
+    <strong>💡 ทางเลือก GitHub Actions:</strong> ใช้ macOS runner ใน CI/CD build อัตโนมัติ
+    ได้โดยไม่ต้องมีเครื่อง Mac — ดูตัวอย่างใน
+    <code>.github/workflows/build-mac.yml</code>
+  </div>
+</section>
+
+</div><!-- end wrapper -->
+
+<div class="footer">
+  <p>MONTIEN TECH TERMINAL &nbsp;·&nbsp; <span class="version">v1.0.0</span> &nbsp;·&nbsp; macOS ELECTRON EDITION</p>
+  <p style="margin-top:6px;">LAST UPDATED 2026-06-20</p>
+</div>
+
+</body>
+</html>
